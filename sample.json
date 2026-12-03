@@ -1,0 +1,45 @@
+{
+  "zones": {
+    "Ridge": 10,
+    "Lagoon": 12,
+    "Deep": 8
+  },
+  "quadrats": [
+    {
+      "id": "R-01",
+      "zone": "Ridge",
+      "area_m2": 1,
+      "counts": {
+        "Urchin": 2,
+        "limpet": 6
+      }
+    },
+    {
+      "id": "R-02",
+      "zone": "Ridge",
+      "area_m2": 0.5,
+      "counts": {
+        "urchin": 2,
+        "limpet": 4
+      }
+    },
+    {
+      "id": "L-01",
+      "zone": "Lagoon",
+      "area_m2": 1.25,
+      "counts": {
+        "Urchin": 2,
+        "limpet": 1,
+        "coralline spots": 7
+      }
+    },
+    {
+      "id": "L-02",
+      "zone": "Lagoon",
+      "area_m2": 0.75,
+      "counts": {
+        "limpet": 2
+      }
+    }
+  ]
+}
