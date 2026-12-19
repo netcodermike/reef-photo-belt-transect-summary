@@ -48,3 +48,22 @@ rejects({"zones": {"Shore": 1}, "quadrats": [{**bad, "area_m2": 1.01}]})
 rejects({"zones": {"Shore": "0.00100000000000000000000000001"}, "quadrats": []})
 
 print("Sample and edge cases passed.")
+
+root = Path(__file__).resolve().parent
+with TemporaryDirectory() as directory:
+    path = Path(directory) / "case.json"
+    data = json.loads((root / "sample.json").read_text(encoding="utf-8"))
+    data.update({'zones': {'A': 1}, 'quadrats': [{'id': 'x', 'zone': 'A', 'area_m2': 1, 'counts': {'fish': 2, 'ray': 0}}]})
+    path.write_text(json.dumps(data), encoding="utf-8-sig")
+    args = [sys.executable, "app.py"] + [str(path)]
+    text = subprocess.check_output(args, cwd=root, timeout=30)
+    assert b"Observed species: 1" in text
+    args.append("--json")
+    actual = json.loads(subprocess.check_output(args, cwd=root, timeout=30))
+    assert actual["observed_species"] == 1, actual
+
+    data.update({'zones': {'A': 0.5}})
+    path.write_text(json.dumps(data), encoding="utf-8")
+    bad = subprocess.run(args, cwd=root, capture_output=True, timeout=30)
+    assert bad.returncode == 2 and bad.stderr and not bad.stdout, bad
+print("observed_species and input validation passed.")

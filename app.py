@@ -87,7 +87,8 @@ def summarize(document):
         for field in ("area", "sampled", "quadrats"):
             pooled[field] += zone[field]
         pooled["counts"].update(zone["counts"])
-    return {"zones": {key: report(value) for key, value in zones.items()}, "overall": report(pooled)}
+    return {"observed_species": sum(count > 0 for count in pooled["counts"].values()),
+            "zones": {key: report(value) for key, value in zones.items()}, "overall": report(pooled)}
 
 
 def show(result):
@@ -107,6 +108,7 @@ def show(result):
     for name, entry in overall["species"].items():
         percent = "—" if entry["relative_pct"] is None else f"{entry['relative_pct']:g}%"
         lines.append(f"  {name:<19} {entry['count']:>4}    {percent:>7}")
+    lines.append(f"Observed species: {result['observed_species']}")
     return "\n".join(lines)
 
 
@@ -133,7 +135,7 @@ def cli():
         raise ValueError(f"invalid JSON number {token}")
 
     try:
-        data = json.loads(args.input.read_text(encoding="utf-8"), parse_float=Decimal,
+        data = json.loads(args.input.read_text(encoding="utf-8-sig"), parse_float=Decimal,
                           parse_constant=invalid_number, object_pairs_hook=unique_object)
         result = summarize(data)
     except (OSError, ValueError, DecimalException, OverflowError) as error:
